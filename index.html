@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Roblox Cartoon PFP</title>
+    <style>
+        body{
+            font-family:Arial;
+            text-align:center;
+            background:#9fd7ff;
+            margin-top:100px;
+        }
+
+        input{
+            padding:10px;
+            width:250px;
+            border-radius:10px;
+            border:none;
+        }
+
+        button{
+            padding:10px 20px;
+            border:none;
+            border-radius:10px;
+            background:#3f8cff;
+            color:white;
+            cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Roblox Cartoon PFP Generator</h1>
+
+<input id="user" placeholder="Enter Roblox Username">
+<button onclick="getAvatar()">Generate</button>
+
+<script>
+async function getAvatar(){
+
+let username =
+document.getElementById("user").value;
+
+if(!username)return;
+
+try{
+
+// convert username → userid
+
+let userResponse =
+await fetch(
+"https://users.roblox.com/v1/usernames/users",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+usernames:[username]
+})
+});
+
+let userData =
+await userResponse.json();
+
+let id=
+userData.data[0].id;
+
+
+// get avatar
+
+let avatarResponse=
+await fetch(
+`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${id}&size=420x420&format=Png`
+);
+
+let avatarData=
+await avatarResponse.json();
+
+let image=
+avatarData.data[0].imageUrl;
+
+
+// open new tab
+
+let tab=
+window.open();
+
+tab.document.write(`
+
+<html>
+
+<head>
+
+<style>
+
+body{
+margin:0;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+background:#7ec8ff;
+}
+
+img{
+width:420px;
+height:420px;
+
+filter:
+contrast(150%)
+saturate(180%)
+brightness(110%)
+blur(.5px);
+
+image-rendering:auto;
+
+border-radius:30px;
+
+box-shadow:
+0 0 40px black;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<img src="${image}">
+
+</body>
+
+</html>
+
+`);
+
+}
+catch{
+
+alert("User not found")
+
+}
+
+}
+</script>
+
+</body>
+</html>
